@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Foto Dump by Enzy</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Poppins",sans-serif;
+      color:#111;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      transition:background 1s ease;
+      background-size:400% 400%;
+      animation:gradientBG 20s linear infinite;
+    }
+    @keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+    /* Theme gradients */
+    :root{
+      --g-green:linear-gradient(-45deg,#b2f5ea,#81e6d9,#63b3ed,#2f855a);
+      --g-blue:linear-gradient(-45deg,#c3f0ff,#9be7ff,#6fb8ff,#0056b3);
+      --g-red:linear-gradient(-45deg,#ffd6e0,#ffb3c6,#ff7b7b,#c82333);
+      --g-purple:linear-gradient(-45deg,#e6d0ff,#d1b3ff,#b08aff,#6e48aa);
+      --g-rainbow:linear-gradient(-45deg,#ffecd2,#fcb69f,#c6ffdd,#90f7ec);
+      --g-yellow:linear-gradient(-45deg,#fff7bd,#ffe29a,#ffd97a,#f6d365);
+      --g-orange:linear-gradient(-45deg,#ffd6a5,#ffb98a,#ffa07a,#ff9a9e);
+      --g-teal:linear-gradient(-45deg,#b9f6ca,#80e6d5,#43cea2,#185a9d);
+      --g-pink:linear-gradient(-45deg,#ffd1f0,#ffb3e6,#ff9ad6,#f79d00);
+    }
+    body.theme-green{background:var(--g-green)}
+    body.theme-blue{background:var(--g-blue)}
+    body.theme-red{background:var(--g-red)}
+    body.theme-purple{background:var(--g-purple)}
+    body.theme-rainbow{background:var(--g-rainbow)}
+    body.theme-yellow{background:var(--g-yellow)}
+    body.theme-orange{background:var(--g-orange)}
+    body.theme-teal{background:var(--g-teal)}
+    body.theme-pink{background:var(--g-pink)}
+
+    /* App */
+    #app{
+      width:100%;
+      max-width:920px;
+      margin:28px auto;
+      background:rgba(255,255,255,0.96);
+      border-radius:18px;
+      box-shadow:0 12px 40px rgba(0,0,0,0.12);
+      padding:24px;
+      flex:1 0 auto;
+    }
+
+    /* Title */
+    #titleWrap{ text-align:center; margin-bottom:8px }
+    #pageTitle{
+      font-family:'Playfair Display',serif;
+      font-size:1.8rem;
+      font-weight:700;
+      margin:0 auto;
+      letter-spacing:0.06em;
+      display:inline-block;
+      color:currentColor;
+      transition:color .4s;
+      user-select:none;
+    }
+    .title-letters{ white-space:pre; display:inline-block }
+    .title-letters span{ opacity:0; transform:translateY(6px); display:inline-block; animation:fadeIn .45s cubic-bezier(.2,.8,.2,1) forwards; }
+    @keyframes fadeIn{ to{opacity:1; transform:none} }
+
+    /* Controls */
+    .center { text-align:center }
+    #pageTitleInput{display:block;margin:10px auto 8px auto;padding:10px 14px;border-radius:12px;border:1.8px solid #ddd;max-width:520px;width:92%;font-weight:600;text-align:center}
+    #saveTitleBtn{display:none;margin:8px auto 16px auto;padding:8px 14px;border-radius:10px;border:none;background:#117a52;color:#fff;cursor:pointer}
+
+    #themeSelector{display:block;margin:0 auto 12px auto;max-width:240px;padding:10px;border-radius:12px;border:1.8px solid #ddd;background:white url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2216%22%20height%3D%2210%22%20viewBox%3D%220%200%2016%2010%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M1%201L8%208L15%201%22%20stroke%3D%22%235a9a7e%22%20stroke-width%3D%222%22/%3E%3C/svg%3E") no-repeat right 12px center;background-size:16px 10px}
+
+    /* Auth & upload UI */
+    input, textarea, select, button {
+      font-family:'Poppins',sans-serif;
+    }
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
+      width:100%; padding:12px;border-radius:10px;border:1.5px solid #e5e5e5;font-size:1rem;transition:box-shadow .2s, border-color .2s;
+    }
+    input:focus, textarea:focus, select:focus{outline:none;border-color:#23d5ab;box-shadow:0 10px 30px rgba(35,213,171,0.08)}
+    textarea{min-height:90px;resize:vertical}
+
+    button{background:#23d5ab;color:#fff;border:none;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(35,213,171,0.14);transition:transform .12s}
+    button:active{transform:translateY(1px)} button:disabled{opacity:.6;cursor:not-allowed}
+
+    .row{display:flex;gap:12px;align-items:center}
+    .row .flex{flex:1}
+
+    /* folder list */
+    #folderArea{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+    #folderSelect{max-width:420px}
+    #newFolderInput{max-width:220px}
+
+    /* file list */
+    #fileList{margin-top:18px;border-radius:12px;padding:12px;background:#fff;max-height:360px;overflow:auto;box-shadow:inset 0 0 12px rgba(0,0,0,0.03)}
+    .file-item{display:flex;gap:12px;align-items:center;border-radius:12px;padding:10px;background:#fbfbfb;border:1px solid #f0f0f0;margin-bottom:12px}
+    .file-item img,.file-item video{max-width:140px;border-radius:10px;flex-shrink:0}
+    .file-item .meta{flex:1}
+    .file-item strong{display:block;margin-bottom:6px}
+    .btn-delete{background:#e74c3c;padding:8px 12px;border-radius:10px;color:white;border:none;cursor:pointer}
+
+    /* music control */
+    #musicControl{position:fixed;right:16px;bottom:16px;background:rgba(255,255,255,0.95);padding:8px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.12);display:flex;gap:8px;align-items:center;z-index:999}
+    #musicControl button{padding:8px 10px;border-radius:8px;font-weight:700}
+
+    /* footer */
+    footer{max-width:920px;margin:20px auto 30px auto;text-align:center;font-size:.92rem;color:#333;flex-shrink:0}
+    footer a{color:#117a52;text-decoration:none;font-weight:600}
+
+    /* responsive */
+    @media (max-width:640px){
+      #app{margin:16px;padding:18px}
+      #pageTitle{font-size:1.4rem}
+      .file-item img,.file-item video{max-width:100%}
+      #musicControl{right:12px;left:auto}
+      .row{flex-direction:column;align-items:stretch}
+      #folderArea{flex-direction:column;align-items:stretch}
+    }
+  </style>
+</head>
+<body class="theme-green">
+
+  <div id="app">
+    <!-- Title -->
+    <div id="titleWrap">
+      <h1 id="pageTitle" aria-hidden="true"><span class="title-letters" id="titleLetters"></span></h1>
+    </div>
+
+    <!-- Title input + save -->
+    <div class="center">
+      <input id="pageTitleInput" placeholder="Tulis judul (opsional) — kosong = Foto Dump by Enzy" autocomplete="off" />
+      <button id="saveTitleBtn">Simpan Judul</button>
+    </div>
+
+    <!-- Theme -->
+    <div class="center">
+      <select id="themeSelector" title="Pilih tema warna">
+        <option value="theme-green" selected>Hijau (Green)</option>
+        <option value="theme-blue">Biru (Blue)</option>
+        <option value="theme-red">Merah (Red)</option>
+        <option value="theme-purple">Ungu (Purple)</option>
+        <option value="theme-rainbow">Pelangi (Rainbow)</option>
+        <option value="theme-yellow">Kuning (Yellow)</option>
+        <option value="theme-orange">Oranye (Orange)</option>
+        <option value="theme-teal">Tosca (Teal)</option>
+        <option value="theme-pink">Pink Muda (Pink)</option>
+      </select>
+    </div>
+
+    <hr style="border:none;border-top:1px solid #eee;margin:18px 0">
+
+    <!-- AUTH -->
+    <div id="authPage" class="page active">
+      <div id="signupForm">
+        <h3 style="margin:6px 0 10px 0">Daftar (Sign Up)</h3>
+        <input type="email" id="signupEmail" placeholder="Email" autocomplete="username" />
+        <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password" />
+        <div style="margin-top:10px"><button id="signupBtn">Daftar</button></div>
+      </div>
+
+      <hr style="margin:18px 0;border-top:1px solid #eee">
+
+      <div id="loginForm">
+        <h3 style="margin:6px 0 10px 0">Login</h3>
+        <input type="email" id="loginEmail" placeholder="Email" autocomplete="username" />
+        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+        <div style="margin-top:10px"><button id="loginBtn">Login</button></div>
+      </div>
+
+      <p id="authStatus" style="color:#1b7f60;margin-top:12px"></p>
+    </div>
+
+    <!-- UPLOAD -->
+    <div id="uploadPage" class="page">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <button id="logoutBtn" style="margin-left:auto;min-width:110px">Logout</button>
+      </div>
+
+      <h3 style="margin-top:4px">Folder & Upload</h3>
+
+      <div id="folderArea">
+        <select id="folderSelect" class="flex" title="Pilih folder (atau buat baru)"></select>
+        <input id="newFolderInput" placeholder="Buat folder baru (opsional)" />
+        <button id="createFolderBtn">Buat Folder</button>
+        <button id="deleteFolderBtn" style="background:#e74c3c;color:#fff;border-radius:10px;padding:8px 12px;">Hapus Folder</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="display:block;margin-bottom:6px">Pilih foto/video (bisa lebih dari 1)</label>
+        <input id="fileInput" type="file" accept="image/*,video/*" multiple />
+        <input id="fileTitle" placeholder="Judul File (opsional untuk semua file)" style="margin-top:8px" />
+        <textarea id="fileDesc" placeholder="Deskripsi (opsional)"></textarea>
+        <div style="margin-top:12px"><button id="uploadBtn" disabled>Upload ke folder</button></div>
+      </div>
+
+      <h3 style="margin-top:18px">Daftar File di Folder Terpilih</h3>
+      <div id="fileList">Pilih folder untuk melihat file.</div>
+    </div>
+  </div>
+
+  <!-- music control + credit -->
+  <div id="musicControl" title="Kontrol musik background">
+    <div style="font-weight:700">♪</div>
+    <button id="musicToggle">Play</button>
+    <div id="musicStatus" style="font-size:.92rem;color:#555;margin-left:6px">happy childhood</div>
+  </div>
+
+  <!-- footer -->
+  <footer>
+    &copy; 2025 Anggi Anggraini — Instagram:
+    <a href="https://instagram.com/angginarggna" target="_blank" rel="noopener noreferrer">@angginarggna</a>
+  </footer>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+
+  <script>
+  /* ========= GANTI DENGAN FIREBASE CONFIG PROJECTMU =========
+     (Project settings -> Web app)
+  ======================================================== */
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+  /* ======================================================== */
+
+  // Init Firebase
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+
+  // DOM references
+  const titleLetters = document.getElementById('titleLetters');
+  const pageTitleInput = document.getElementById('pageTitleInput');
+  const saveTitleBtn = document.getElementById('saveTitleBtn');
+  const themeSelector = document.getElementById('themeSelector');
+
+  const authPage = document.getElementById('authPage');
+  const signupEmail = document.getElementById('signupEmail');
+  const signupPassword = document.getElementById('signupPassword');
+  const signupBtn = document.getElementById('signupBtn');
+
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
+  const loginBtn = document.getElementById('loginBtn');
+  const authStatus = document.getElementById('authStatus');
+
+  const uploadPage = document.getElementById('uploadPage');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const folderSelect = document.getElementById('folderSelect');
+  const newFolderInput = document.getElementById('newFolderInput');
+  const createFolderBtn = document.getElementById('createFolderBtn');
+  const deleteFolderBtn = document.getElementById('deleteFolderBtn');
+
+  const fileInput = document.getElementById('fileInput');
+  const fileTitle = document.getElementById('fileTitle');
+  const fileDesc = document.getElementById('fileDesc');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const fileList = document.getElementById('fileList');
+
+  const musicToggle = document.getElementById('musicToggle');
+  const musicStatus = document.getElementById('musicStatus');
+
+  const defaultTitle = 'Foto Dump by Enzy';
+
+  // Render title per-letter (preserve spaces)
+  function renderTitle(text){
+    titleLetters.innerHTML = '';
+    const arr = Array.from(text || '');
+    arr.forEach((ch, idx)=>{
+      const sp = document.createElement('span');
+      sp.textContent = ch === ' ' ? '\u00A0' : ch;
+      sp.style.animationDelay = (idx * 40) + 'ms';
+      titleLetters.appendChild(sp);
+    });
+  }
+  renderTitle(defaultTitle);
+
+  // Theme palette & apply
+  const colorMap = {
+    'theme-green':'#2f855a','theme-blue':'#0056b3','theme-red':'#c82333','theme-purple':'#6e48aa',
+    'theme-rainbow':'#e73c7e','theme-yellow':'#f6d365','theme-orange':'#f6f0e6','theme-teal':'#185a9d','theme-pink':'#6a11cb'
+  };
+  function applyTheme(t){
+    document.body.className = '';
+    document.body.classList.add(t);
+    const c = colorMap[t] || '#2f855a';
+    const pageTitle = document.getElementById('pageTitle');
+    pageTitle.style.color = c;
+    pageTitle.parentElement.style.color = c;
+    pageTitleInput.style.borderColor = c;
+    pageTitleInput.style.boxShadow = `0 0 12px ${c}33`;
+    themeSelector.style.borderColor = c;
+    themeSelector.style.boxShadow = `0 0 12px ${c}33`;
+    logoutBtn.style.background = c;
+    logoutBtn.style.boxShadow = `0 8px 18px ${c}33`;
+    musicToggle.style.background = c;
+    musicToggle.style.color = '#fff';
+  }
+  // load saved theme from localStorage initially
+  const savedThemeLocal = localStorage.getItem('fdb_theme');
+  if(savedThemeLocal) themeSelector.value = savedThemeLocal;
+  applyTheme(themeSelector.value);
+
+  themeSelector.addEventListener('change', async ()=>{
+    const t = themeSelector.value;
+    applyTheme(t);
+    localStorage.setItem('fdb_theme', t);
+    // if logged in, save theme to Firestore
+    const u = auth.currentUser;
+    if(u){
+      try{ await db.collection('users').doc(u.uid).set({ theme: t }, { merge: true }); }
+      catch(e){ console.error('gagal simpan theme:', e) }
+    }
+  });
+
+  function showPage(name){
+    if(name==='auth'){ authPage.classList.add('active'); uploadPage.classList.remove('active'); }
+    else { authPage.classList.remove('active'); uploadPage.classList.add('active'); }
+  }
+
+  // -------------------------
+  // Firestore: user title & theme & folders
+  async function saveUserTitle(uid, title){
+    try{
+      await db.collection('users').doc(uid).set({ title }, { merge: true });
+      saveTitleBtn.textContent = 'Tersimpan';
+      setTimeout(()=> saveTitleBtn.textContent = 'Simpan Judul', 1200);
+    }catch(e){ console.error(e); alert('Gagal simpan judul: '+e.message); }
+  }
+  async function loadUserTitle(uid){
+    try{
+      const doc = await db.collection('users').doc(uid).get();
+      if(doc.exists){
+        const data = doc.data();
+        if(data.title){ pageTitleInput.value = data.title; renderTitle(data.title); }
+        else { pageTitleInput.value = ''; renderTitle(defaultTitle); }
+        // if theme stored, apply it
+        if(data.theme){ themeSelector.value = data.theme; applyTheme(data.theme); localStorage.setItem('fdb_theme', data.theme); }
+      } else { pageTitleInput.value=''; renderTitle(defaultTitle); }
+      saveTitleBtn.style.display = 'inline-block';
+    }catch(e){ console.error(e) }
+  }
+
+  // folders stored as collection users/{uid}/folders with doc id = folderName
+  async function loadFolders(uid){
+    folderSelect.innerHTML = '';
+    // default option
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = 'default';
+    defaultOpt.textContent = 'Default';
+    folderSelect.appendChild(defaultOpt);
+
+    try{
+      const snap = await db.collection('users').doc(uid).collection('folders').orderBy('createdAt','desc').get();
+      snap.forEach(doc=>{
+        const opt = document.createElement('option');
+        opt.value = doc.id;
+        opt.textContent = doc.id;
+        folderSelect.appendChild(opt);
+      });
+    }catch(e){ console.error('loadFolders', e) }
+  }
+
+  async function createFolder(uid, folderName){
+    if(!folderName) return;
+    try{
+      await db.collection('users').doc(uid).collection('folders').doc(folderName).set({ createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await loadFolders(uid);
+      folderSelect.value = folderName;
+      alert('Folder dibuat: ' + folderName);
+    }catch(e){ alert('Gagal buat folder: '+e.message) }
+  }
+
+  // -------------------------
+  // File upload/listing
+  function escapeHTML(s){ return String(s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])) }
+
+  async function loadFilesInFolder(uid, folderName){
+    fileList.innerHTML = 'Loading files...';
+    try{
+      const snap = await db.collection('files')
+        .where('userId','==',uid)
+        .where('folderName','==',folderName)
+        .orderBy('createdAt','desc')
+        .get();
+      const files = snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(files.length===0){ fileList.innerHTML = '<p>Folder kosong.</p>'; return; }
+      fileList.innerHTML = '';
+      files.forEach(f=>{
+        const div = document.createElement('div'); div.className='file-item';
+        const media = f.type && f.type.startsWith('image') ? `<img src="${f.url}" alt="${escapeHTML(f.title)}">`
+                    : f.type && f.type.startsWith('video') ? `<video src="${f.url}" controls preload="metadata" muted></video>` : '';
+        div.innerHTML = `<div class="meta"><strong>${escapeHTML(f.title)}</strong><small>${escapeHTML(f.description||'')}</small></div>${media}<button class="btn-delete" data-id="${f.id}" data-path="${f.storagePath}">Hapus</button>`;
+        fileList.appendChild(div);
+      });
+      // attach delete events
+      fileList.querySelectorAll('.btn-delete').forEach(b=>{
+        b.onclick = async ()=>{
+          if(!confirm('Yakin hapus file ini?')) return;
+          try{
+            const id=b.dataset.id, path=b.dataset.path;
+            await storage.ref(path).delete();
+            await db.collection('files').doc(id).delete();
+            loadFilesInFolder(uid, folderSelect.value);
+          }catch(e){ alert('Gagal hapus: '+e.message) }
+        };
+      });
+    }catch(e){ fileList.innerHTML = '<p>Error: '+e.message+'</p>'; }
+  }
+
+  uploadBtn.addEventListener('click', async ()=>{
+    const u = auth.currentUser;
+    if(!u) return alert('Silakan login');
+    const files = fileInput.files;
+    if(!files || files.length===0) return alert('Pilih file terlebih dahulu');
+    // selected folder
+    const folderName = (folderSelect.value && folderSelect.value !== '') ? folderSelect.value : 'default';
+    const commonTitle = (fileTitle.value||'').trim();
+    const desc = (fileDesc.value||'').trim();
+
+    uploadBtn.disabled = true;
+    uploadBtn.textContent = 'Uploading...';
+
+    try{
+      for(let i=0;i<files.length;i++){
+        const f = files[i];
+        const storagePath = `users/${u.uid}/folders/${folderName}/${Date.now()}_${f.name}`;
+        const ref = storage.ref(storagePath);
+        await ref.put(f);
+        const url = await ref.getDownloadURL();
+        await db.collection('files').add({
+          title: commonTitle.length?commonTitle:f.name,
+          description: desc,
+          url,
+          type: f.type || 'application/octet-stream',
+          storagePath,
+          folderName,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          userId: u.uid
+        });
+      }
+      alert('Semua file berhasil diupload');
+      fileInput.value = '';
+      fileTitle.value = '';
+      fileDesc.value = '';
+      loadFilesInFolder(u.uid, folderSelect.value);
+    }catch(e){ alert('Upload error: '+e.message) }finally{
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = 'Upload ke folder';
+    }
+  });
+
+  // enable upload button when appropriate
+  fileInput.addEventListener('change', ()=> { uploadBtn.disabled = !auth.currentUser || !fileInput.files.length; });
+
+  // -------------------------
+  // AUTH
+  signupBtn.addEventListener('click', async ()=>{
+    const email = signupEmail.value.trim(); const pwd = signupPassword.value.trim();
+    if(!email||!pwd) return alert('Email & password harus diisi');
+    try{ await auth.createUserWithEmailAndPassword(email,pwd); signupEmail.value=''; signupPassword.value=''; }
+    catch(e){ alert('Daftar gagal: '+e.message) }
+  });
+  loginBtn.addEventListener('click', async ()=>{
+    const email = loginEmail.value.trim(); const pwd = loginPassword.value.trim();
+    if(!email||!pwd) return alert('Email & password harus diisi');
+    try{ await auth.signInWithEmailAndPassword(email,pwd); } catch(e){ alert('Login gagal: '+e.message) }
+  });
+  logoutBtn.addEventListener('click', ()=> auth.signOut());
+
+  auth.onAuthStateChanged(async user=>{
+    if(user){
+      authStatus.textContent = `Selamat datang, ${user.email}`;
+      showPage('upload');
+      uploadBtn.disabled = !fileInput.files.length;
+      // load user's title & folders & theme
+      await loadUserTitle(user.uid);
+      await loadFolders(user.uid);
+      // if no selection set default
+      if(!folderSelect.value) folderSelect.value = 'default';
+      loadFilesInFolder(user.uid, folderSelect.value);
+      tryStartAudio();
+    }else{
+      authStatus.textContent = '';
+      showPage('auth');
+      fileList.innerHTML = '';
+      saveTitleBtn.style.display = 'none';
+      renderTitle(defaultTitle);
+      pageTitleInput.value = '';
+    }
+  });
+
+  // Create folder button
+  createFolderBtn.addEventListener('click', async ()=>{
+    const u = auth.currentUser;
+    if(!u) return alert('Silakan login');
+    const name = (newFolderInput.value||'').trim();
+    if(!name) return alert('Masukkan nama folder');
+    await createFolder(u.uid, name);
+    newFolderInput.value = '';
+  });
+
+  // Delete folder: delete all files in Firestore & Storage, then delete folder doc(s)
+  deleteFolderBtn.addEventListener('click', async ()=>{
+    const u = auth.currentUser;
+    if(!u) return alert('Silakan login');
+    const folderName = folderSelect.value || 'default';
+    if(!folderName) return alert('Pilih folder dulu');
+    if(!confirm(`Hapus folder "${folderName}" dan semua isinya? Tindakan ini tidak dapat dibatalkan.`)) return;
+
+    try{
+      // 1) Query all files metadata in this folder
+      const snap = await db.collection('files')
+        .where('userId','==',u.uid)
+        .where('folderName','==',folderName)
+        .get();
+
+      // 2) Delete each storage object and Firestore doc
+      const promises = [];
+      snap.forEach(doc => {
+        const data = doc.data();
+        if(data && data.storagePath){
+          promises.push(storage.ref(data.storagePath).delete().catch(err => {
+            console.warn('storage delete failed for', data.storagePath, err);
+            // continue - still try to delete doc
+          }));
+        }
+        promises.push(db.collection('files').doc(doc.id).delete().catch(err => {
+          console.warn('doc delete failed', doc.id, err);
+        }));
+      });
+
+      await Promise.all(promises);
+
+      // 3) Delete folder doc record(s) under users/{uid}/folders/{folderName}
+      try{
+        await db.collection('users').doc(u.uid).collection('folders').doc(folderName).delete();
+      }catch(e){
+        // if folder doc not found or failed, warn but continue
+        console.warn('failed to delete folder doc', e);
+      }
+
+      alert('Folder dan semua isinya berhasil dihapus.');
+      // reload folder list
+      await loadFolders(u.uid);
+      // set selection to default
+      folderSelect.value = 'default';
+      loadFilesInFolder(u.uid, folderSelect.value);
+    }catch(e){
+      console.error('delete folder error', e);
+      alert('Gagal menghapus folder: ' + e.message);
+    }
+  });
+
+  // when folder selection changes
+  folderSelect.addEventListener('change', async ()=>{
+    const u = auth.currentUser;
+    if(!u) return;
+    await loadFilesInFolder(u.uid, folderSelect.value);
+  });
+
+  // Save title: button + auto-save debounce
+  function debounce(fn, wait){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); }; }
+  const autoSaveTitle = debounce(async ()=>{
+    const u = auth.currentUser; if(!u) return;
+    const val = (pageTitleInput.value||'').trim(); const toSave = val.length?val:defaultTitle;
+    await saveUserTitle(u.uid, toSave);
+  }, 900);
+
+  saveTitleBtn.addEventListener('click', async ()=>{
+    const u = auth.currentUser; if(!u) return alert('Login dulu');
+    const val = (pageTitleInput.value||'').trim(); const toSave = val.length?val:defaultTitle;
+    await saveUserTitle(u.uid, toSave);
+    renderTitle(toSave);
+  });
+  pageTitleInput.addEventListener('input', (e)=>{ const v=(e.target.value||'').trim(); renderTitle(v.length? v : defaultTitle); saveTitleBtn.style.display = auth.currentUser ? 'inline-block' : 'none'; autoSaveTitle(); });
+
+  // -------------------------
+  // Music: external URL (childhood memories / example). Replace AUDIO_URL if you want other mp3.
+  const AUDIO_URL = 'https://www.bensound.com/bensound-music/bensound-littleidea.mp3';
+  const audio = new Audio(AUDIO_URL);
+  audio.loop = true;
+  audio.volume = 0.25;
+
+  let audioStarted = false;
+  async function tryStartAudio(){
+    try{
+      await audio.play();
+      audioStarted = true;
+      musicToggle.textContent = 'Pause';
+      musicStatus.textContent = 'playing';
+    }catch(e){
+      audioStarted = false;
+      musicToggle.textContent = 'Play';
+      musicStatus.textContent = 'tap to play';
+    }
+  }
+  musicToggle.addEventListener('click', async ()=>{
+    if(!audioStarted){
+      try{ await audio.play(); audioStarted = true; musicToggle.textContent='Pause'; musicStatus.textContent='playing'; }
+      catch(e){ alert('Browser memblokir autoplay. Klik halaman lalu tekan Play.') }
+    } else {
+      audio.pause(); audioStarted = false; musicToggle.textContent='Play'; musicStatus.textContent='stopped';
+    }
+  });
+  (function(){ const handler=()=>{ tryStartAudio(); window.removeEventListener('click', handler); }; window.addEventListener('click', handler, {passive:true}); })();
+
+  // persist theme selection locally already handled above; restore if pageTitleInput prefilled
+  if(pageTitleInput.value.trim()) renderTitle(pageTitleInput.value.trim());
+
+  // ===== optional helper: delete entire folder (not shown in UI) - implemented above via deleteFolderBtn =====
+
+  </script>
+
+  <!--
+    FIREBASE SECURITY RULES (COPY-PASTE ke Firebase Console)
+    -------------------------------------------------------
+    Firestore rules (paste in Firestore > Rules):
+
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        // users collection - each user can read/write their own user doc
+        match /users/{userId} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+          // subcollection folders
+          match /folders/{folderId} {
+            allow read, write: if request.auth != null && request.auth.uid == userId;
+          }
+        }
+
+        // files collection - restrict so only owner can read/write their file metadata
+        match /files/{fileId} {
+          allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+          // when creating, allow write if auth.uid == request.resource.data.userId
+          allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+        }
+
+        // fallback: deny
+        match /{document=**} {
+          allow read, write: if false;
+        }
+      }
+    }
+
+    -------------------------------------------------------
+    Storage rules (paste in Storage > Rules):
+
+    rules_version = '2';
+    service firebase.storage {
+      match /b/{bucket}/o {
+        // allow users to read/write only in their own user folder: users/{uid}/folders/**
+        match /users/{userId}/{allPaths=**} {
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+        }
+        // deny everything else
+        match /{allPaths=**} {
+          allow read, write: if false;
+        }
+      }
+    }
+
+    -------------------------------------------------------
+    Notes:
+    - After pasting rules, publish them in Firebase Console.
+    - Firestore rules above assume each file document contains field 'userId' set to uploader UID.
+    - Storage rules restrict to path /users/{uid}/... which is exactly how the code saves files.
+    - These rules prevent other authenticated users from reading/writing your files.
+  -->
+
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
